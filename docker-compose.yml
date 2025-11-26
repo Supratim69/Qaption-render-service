@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+    redis:
+        image: redis:7-alpine
+        container_name: render-redis
+        ports:
+            - "6379:6379"
+        volumes:
+            - redis-data:/data
+        restart: unless-stopped
+
+    render-service:
+        build: .
+        container_name: render-service
+        ports:
+            - "3001:3001"
+        environment:
+            - PORT=3001
+            - REDIS_HOST=redis
+            - REDIS_PORT=6379
+            - S3_BUCKET=${S3_BUCKET}
+            - S3_REGION=${S3_REGION}
+            - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+            - S3_SECRET_KEY=${S3_SECRET_KEY}
+            - WEBHOOK_URL=${WEBHOOK_URL}
+        depends_on:
+            - redis
+        volumes:
+            - ./temp:/app/temp
+            - ../remotion:/app/remotion:ro
+        restart: unless-stopped
+
+volumes:
+    redis-data:
